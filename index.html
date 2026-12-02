@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1830">
+<meta name="description" content="Fatsa merkez için çoklu model kar ve meteoroloji analiz merkezi.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>KAR RADAR · Fatsa Meteoroloji Merkezi</title>
+<link rel="preconnect" href="https://api.open-meteo.com">
+<link rel="preconnect" href="https://ensemble-api.open-meteo.com">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#071426;--panel:#10233d;--panel2:#152c49;--line:#29415e;--text:#edf5ff;--muted:#9db1c9;--cyan:#67d6ff;--blue:#4a9eff;--green:#52d69a;--amber:#ffc46b;--red:#ff7f87}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#071426,#0a1c33 60%,#071426);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px max(16px,env(safe-area-inset-left));background:#0b1830;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.head{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#174a76,#0b2948);display:grid;place-items:center;font-size:23px;border:1px solid #386184}.brand h1{font-size:18px;letter-spacing:1.5px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.8px}.status{font-size:11px;color:var(--green);border:1px solid #27664f;border-radius:99px;padding:6px 9px}
+main{max-width:1100px;margin:auto;padding:16px 14px 40px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar select,.toolbar button,.tab{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}.toolbar button{cursor:pointer}.toolbar button.primary{background:#12618b;border-color:#2786b5}.toolbar select{flex:1;min-width:170px}
+.hero{background:linear-gradient(120deg,#12385a,#10233d 65%);border:1px solid #315476;border-radius:20px;padding:18px;display:grid;grid-template-columns:1.4fr 1fr;gap:14px;box-shadow:0 16px 40px #0003}.eyebrow{color:#9bc7e5;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}.hero h2{font-size:30px;margin:6px 0}.hero p{color:#bdd0e3;margin:4px 0}.temp{font-size:54px;font-weight:700;letter-spacing:-2px}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;align-content:center}.metric{background:#071b30aa;border:1px solid #315476;border-radius:14px;padding:12px}.metric b{font-size:22px;display:block}.metric span{color:#a9c0d6;font-size:11px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0 12px;padding-bottom:3px}.tab{white-space:nowrap;cursor:pointer}.tab.active{background:#14628e;border-color:#48a9d5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#10233d,#0d1d33);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}.card h3{font-size:14px;margin:0 0 10px;letter-spacing:.3px}.sub{color:var(--muted);font-size:12px}.wide{grid-column:1/-1}.chartbox{height:245px;position:relative}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:560px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#9fb9d2;font-weight:600}.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;background:#1d3855;color:#b9d9f3}.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.analysis{padding:13px;border-radius:12px;background:#0a1a2e;border:1px solid var(--line);margin-top:9px}.analysis strong{display:block;margin-bottom:4px}.bar{height:8px;background:#243b56;border-radius:20px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#39a9db,#54d7a0);width:0}.note{font-size:11px;color:var(--muted);line-height:1.5}.loading{color:var(--amber)}.error{color:var(--red)}.hidden{display:none!important}footer{max-width:1100px;margin:auto;padding:0 14px 28px;color:var(--muted);font-size:11px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.temp{font-size:46px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.brand h1{font-size:16px}.status{font-size:10px}.chartbox{height:220px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><div class="logo">❄</div><div><h1>KAR RADAR</h1><small>FATSA METEOROLOJİ MERKEZİ</small></div></div><div class="status" id="liveStatus">● BAĞLANTI BEKLENİYOR</div></div></header>
+<main>
+ <div class="toolbar">
+  <select id="place"><option value="41.0278,37.5014">Fatsa merkez · 41.0278°N 37.5014°E</option></select>
+  <select id="loc" class="hidden"></select><select id="model"><option value="compare">ECMWF + GFS karşılaştır</option><option value="ecmwf">Yalnız ECMWF</option><option value="gfs">Yalnız GFS</option></select>
+  <button class="primary" id="refresh">↻ Verileri yenile</button>
+  <button id="install" class="hidden">＋ Ana ekrana yükle</button>
+ </div>
+ <section class="hero">
+  <div><div class="eyebrow">FATSA MERKEZ · ANLIK MODEL ÖZETİ</div><h2 id="condition">Veriler yükleniyor…</h2><div class="temp" id="currentTemp">--°</div><p id="currentDetails">API bağlantısı kuruluyor</p><p class="sub" id="updatedAt">—</p></div>
+  <div class="metrics">
+   <div class="metric"><b id="snowChance">—</b><span>Kar sinyali*</span></div>
+   <div class="metric"><b id="snowfall">—</b><span>Bugün tahmini kar</span></div>
+   <div class="metric"><b id="precip">—</b><span>24 saat yağış</span></div>
+   <div class="metric"><b id="wind">—</b><span>Rüzgâr</span></div>
+  </div>
+ </section>
+ <nav class="tabs">
+  <button class="tab active" data-view="query">Kar sorgula</button><button class="tab" data-view="hourly">Saatlik</button><button class="tab" data-view="daily">Günlük / 16 gün</button><button class="tab" data-view="weekly">Haftalık</button><button class="tab" data-view="models">Model karşılaştırma</button><button class="tab" data-view="atmos">Atmosfer</button><button class="tab" data-view="ensemble">Ensemble</button><button class="tab" data-view="monthly">Aylık eğilim</button>
+ </nav>
+ <section id="view-query" class="view"><div class="grid"><article class="card wide"><h3>TARİH / SAAT SEÇ · KAR VAR MI?</h3><div class="sub">Başlangıç ve bitişi seç (tek saat için ikisini aynı yap). Saatler cihazın yerel saatidir.</div>
+<div class="toolbar" style="margin-top:10px"><label class="sub">Başlangıç<br><input type="datetime-local" id="qStart" class="tab"></label><label class="sub">Bitiş<br><input type="datetime-local" id="qEnd" class="tab"></label><button class="primary" id="qGo">Sorgula</button></div>
+<div id="qOut" class="analysis">Tarih/saat seçip Sorgula'ya bas.</div></article></div></section>
+<section id="view-hourly" class="view hidden">
+  <div class="grid">
+   <article class="card wide"><h3>SAATLİK SICAKLIK VE KAR</h3><div class="sub">Önümüzdeki 48 saat · sıcaklık °C / yeni kar cm</div><div class="chartbox"><canvas id="hourChart"></canvas></div></article>
+   <article class="card wide"><h3>SAATLİK TAHMİN TABLOSU</h3><div class="tablewrap"><table id="hourTable"><thead><tr><th>Zaman</th><th>Sıcaklık</th><th>Yağış</th><th>Kar</th><th>Islak term.</th><th>Rüzgâr</th></tr></thead><tbody><tr><td colspan="6">Veri bekleniyor</td></tr></tbody></table></div></article>
+  </div>
+ </section>
+ <section id="view-daily" class="view hidden"><div class="grid"><article class="card wide"><h3>16 GÜNLÜK TAHMİN</h3><div class="tablewrap"><table id="dailyTable"><thead><tr><th>Tarih</th><th>Min / Maks</th><th>Yağış</th><th>Yağış olasılığı</th><th>Kar</th><th>Rüzgâr</th></tr></thead><tbody><tr><td colspan="6">Veri bekleniyor</td></tr></tbody></table></div></article><article class="card wide"><h3>GÜNLÜK KAR OLASILIĞI · YERDE TUTMA · CM</h3><div class="sub">Motor çıktısı. 7 günden sonrası düşük güvenli eğilimdir.</div><div class="tablewrap"><table id="snowDailyTable"><thead><tr><th>Tarih</th><th>Kar %</th><th>Tutma %</th><th>Yeni kar cm</th><th>Güven</th></tr></thead><tbody><tr><td colspan="5">Veri bekleniyor</td></tr></tbody></table></div></article><article class="card wide"><h3>GÜNLÜK SICAKLIK EĞRİSİ</h3><div class="chartbox"><canvas id="dailyChart"></canvas></div></article></div></section>
+ <section id="view-weekly" class="view hidden"><div class="grid"><article class="card wide"><h3>HAFTALIK KAR EĞİLİMİ</h3><div class="sub">Günlük sonuçlardan türetilir. 2. hafta düşük güvenlidir; kesin tahmin değil, eğilimdir.</div><div id="weekOut" class="analysis">Veri bekleniyor.</div></article></div></section>
+<section id="view-models" class="view hidden"><div class="grid"><article class="card wide"><h3>ECMWF – GFS KARŞILAŞTIRMASI</h3><div class="sub">Aynı koordinat ve saatler · modeller kendi çözünürlük ve güncelleme döngülerine sahiptir.</div><div class="chartbox"><canvas id="modelChart"></canvas></div><div class="tablewrap"><table id="modelTable"><thead><tr><th>Model</th><th>2m sıcaklık</th><th>Yağış</th><th>Kar</th><th>850 hPa</th><th>700 hPa</th><th>500 hPa</th></tr></thead><tbody><tr><td colspan="7">Veri bekleniyor</td></tr></tbody></table></div></article></div></section>
+ <section id="view-atmos" class="view hidden"><div class="grid"><article class="card"><h3>850 hPa · yaklaşık 1.500 m</h3><div class="temp" id="p850">—</div><div class="sub">Sıcaklık</div></article><article class="card"><h3>700 hPa · yaklaşık 3.000 m</h3><div class="temp" id="p700">—</div><div class="sub">Sıcaklık</div></article><article class="card"><h3>500 hPa · yaklaşık 5.500 m</h3><div class="temp" id="p500">—</div><div class="sub">Sıcaklık</div></article><article class="card"><h3>ISLAK TERMOMETRE</h3><div class="temp" id="wetbulb">—</div><div class="sub">2 metre seviyesinde</div></article><article class="card wide"><h3>ATMOSFER YORUMU</h3><div id="atmosText" class="analysis">Veri bekleniyor.</div></article></div></section>
+ <section id="view-ensemble" class="view hidden"><div class="grid"><article class="card wide"><h3>ECMWF ENSEMBLE · KAR SENARYOLARI</h3><div class="sub">Üyelerin saatlik snowfall tahmini · oran, model üyelerinin kar gösterme payıdır; kalibre edilmiş gerçek olasılık değildir.</div><div class="chartbox"><canvas id="ensChart"></canvas></div><div id="ensSummary" class="analysis">Ensemble verisi bekleniyor.</div></article></div></section>
+ <section id="view-monthly" class="view hidden"><div class="grid"><article class="card wide"><h3>AYLIK / MEVSİMSEL EĞİLİM</h3><div class="pill">Uzun vadeli eğilim · günlük kar tahmini değildir</div><div class="sub" style="margin-top:8px">Seasonal API haftalık/aylık sıcaklık, yağış ve kar anomalilerini sağlayabilirse burada gösterilir.</div><div class="chartbox"><canvas id="seasonChart"></canvas></div><div id="seasonText" class="analysis">Mevsimsel veri bekleniyor.</div></article></div></section>
+ <div class="card" style="margin-top:12px"><h3>KAR OLASILIK MOTORU</h3><div class="toolbar" style="margin-top:8px"><select id="win"><option value="6">Sonraki 6 saat</option><option value="12">Sonraki 12 saat</option><option value="24" selected>Sonraki 24 saat</option><option value="48">Sonraki 48 saat</option><option value="72">Sonraki 72 saat</option></select></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><div class="temp" id="pSnowBig">—</div><div class="sub">Kar yağışı</div></div><div><div class="temp" id="pStickBig">—</div><div class="sub">Yerde tutma</div></div><div><div class="temp" id="confBig">—</div><div class="sub">Güven</div></div></div><div class="chartbox"><canvas id="probChart"></canvas></div><div id="probSummary" class="analysis">Veri bekleniyor.</div></div>
+ <div class="card" style="margin-top:12px"><h3>KAR ANALİZ MOTORU</h3><div id="snowAnalysis">Analiz için veriler bekleniyor.</div><div class="note" style="margin-top:10px">* “Kar sinyali” bu sürümde modelin saatlik snowfall değişkeni ve sıcaklıklarından türetilen ön değerlendirmedir. Resmî meteorolojik olasılık veya kesin tahmin değildir. Kıyı Fatsa'da yerel topoğrafya, deniz etkisi ve yağışın dikey sıcaklık profili sonucu değiştirebilir.</div></div>
+</main>
+<footer>
+Veri: Open-Meteo Forecast, ECMWF, GFS, Ensemble ve Seasonal API. Ücretsiz API erişimi kişisel/ticari olmayan kullanım koşullarına tabidir; Open-Meteo atfı gereklidir. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" style="color:#8bcfff">Open-Meteo</a> · Bu uygulama resmî MGM ürünü değildir. Acil hava olaylarında MGM uyarılarını esas alın.
+</footer>
+<script src="snow.js"></script>
+<script src="app.js"></script>
+</body></html>
