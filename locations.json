@@ -1,0 +1,135 @@
+[
+ {
+  "name": "Altınordu",
+  "admin": "Ordu",
+  "lat": 40.984,
+  "lon": 37.8735,
+  "elevation": 36.0
+ },
+ {
+  "name": "Ünye",
+  "admin": "Ordu",
+  "lat": 41.1405,
+  "lon": 37.2885,
+  "elevation": 1.0
+ },
+ {
+  "name": "Fatsa",
+  "admin": "Ordu",
+  "lat": 41.0289,
+  "lon": 37.4998,
+  "elevation": 2.0
+ },
+ {
+  "name": "Perşembe",
+  "admin": "Ordu",
+  "lat": 41.0656,
+  "lon": 37.7714,
+  "elevation": 45.0
+ },
+ {
+  "name": "Gülyalı",
+  "admin": "Ordu",
+  "lat": 40.9615,
+  "lon": 38.0494,
+  "elevation": 123.0
+ },
+ {
+  "name": "Gölköy",
+  "admin": "Ordu",
+  "lat": 40.6869,
+  "lon": 37.6154,
+  "elevation": 804.0
+ },
+ {
+  "name": "Aybastı",
+  "admin": "Ordu",
+  "lat": 40.6867,
+  "lon": 37.3992,
+  "elevation": 753.0
+ },
+ {
+  "name": "Çamaş",
+  "admin": "Ordu",
+  "lat": 40.902,
+  "lon": 37.5279,
+  "elevation": 580.0
+ },
+ {
+  "name": "Çatalpınar",
+  "admin": "Ordu",
+  "lat": 40.879,
+  "lon": 37.4535,
+  "elevation": 148.0
+ },
+ {
+  "name": "Çaybaşı",
+  "admin": "Ordu",
+  "lat": 41.0171,
+  "lon": 37.098,
+  "elevation": 497.0
+ },
+ {
+  "name": "Akkuş",
+  "admin": "Ordu",
+  "lat": 40.7931,
+  "lon": 37.0164,
+  "elevation": 1292.0
+ },
+ {
+  "name": "Gürgentepe",
+  "admin": "Ordu",
+  "lat": 40.7899,
+  "lon": 37.6007,
+  "elevation": 1276.0
+ },
+ {
+  "name": "Kabadüz",
+  "admin": "Ordu",
+  "lat": 40.861,
+  "lon": 37.8847,
+  "elevation": 510.0
+ },
+ {
+  "name": "Kabataş",
+  "admin": "Ordu",
+  "lat": 40.75,
+  "lon": 37.45,
+  "elevation": 443.0
+ },
+ {
+  "name": "Korgan",
+  "admin": "Ordu",
+  "lat": 40.8247,
+  "lon": 37.3467,
+  "elevation": 789.0
+ },
+ {
+  "name": "Kumru",
+  "admin": "Ordu",
+  "lat": 40.8744,
+  "lon": 37.2639,
+  "elevation": 457.0
+ },
+ {
+  "name": "Mesudiye",
+  "admin": "Ordu",
+  "lat": 40.4545,
+  "lon": 37.7735,
+  "elevation": 1313.0
+ },
+ {
+  "name": "Ulubey",
+  "admin": "Ordu",
+  "lat": 40.8686,
+  "lon": 37.754,
+  "elevation": 619.0
+ },
+ {
+  "name": "İkizce",
+  "admin": "Ordu",
+  "lat": 41.0583,
+  "lon": 37.0803,
+  "elevation": 132.0
+ }
+]

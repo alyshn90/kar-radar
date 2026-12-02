@@ -1,0 +1,158 @@
+{
+ "snow": {
+  "yuksek_guven_esigi": null,
+  "test": {
+   "n": 12536,
+   "pozitif_oran": 0.1753,
+   "brier": 0.0644,
+   "brier_klimatoloji": 0.1446,
+   "brier_skill": 0.5548,
+   "dogruluk": 0.9128,
+   "POD": 0.626,
+   "yanlis_alarm_orani_FAR": 0.1645,
+   "yanlis_alarm_FPR": 0.0262,
+   "esik": 0.5
+  },
+  "test_yuksek_esik": null,
+  "guvenilirlik": [
+   {
+    "aralik": "0.0-0.1",
+    "n": 8293,
+    "gozlenen": 0.013
+   },
+   {
+    "aralik": "0.1-0.2",
+    "n": 1447,
+    "gozlenen": 0.159
+   },
+   {
+    "aralik": "0.2-0.3",
+    "n": 619,
+    "gozlenen": 0.355
+   },
+   {
+    "aralik": "0.3-0.4",
+    "n": 300,
+    "gozlenen": 0.483
+   },
+   {
+    "aralik": "0.4-0.5",
+    "n": 230,
+    "gozlenen": 0.513
+   },
+   {
+    "aralik": "0.5-0.6",
+    "n": 213,
+    "gozlenen": 0.7
+   },
+   {
+    "aralik": "0.6-0.7",
+    "n": 275,
+    "gozlenen": 0.731
+   },
+   {
+    "aralik": "0.7-0.8",
+    "n": 240,
+    "gozlenen": 0.787
+   },
+   {
+    "aralik": "0.8-0.9",
+    "n": 306,
+    "gozlenen": 0.889
+   },
+   {
+    "aralik": "0.9-1.0",
+    "n": 613,
+    "gozlenen": 0.922
+   }
+  ]
+ },
+ "stick": {
+  "yuksek_guven_esigi": 0.9000000000000004,
+  "test": {
+   "n": 12536,
+   "pozitif_oran": 0.2044,
+   "brier": 0.1355,
+   "brier_klimatoloji": 0.1626,
+   "brier_skill": 0.1667,
+   "dogruluk": 0.8086,
+   "POD": 0.6386,
+   "yanlis_alarm_orani_FAR": 0.4738,
+   "yanlis_alarm_FPR": 0.1477,
+   "esik": 0.5
+  },
+  "test_yuksek_esik": {
+   "n": 12536,
+   "pozitif_oran": 0.2044,
+   "brier": 0.1355,
+   "brier_klimatoloji": 0.1626,
+   "brier_skill": 0.1667,
+   "dogruluk": 0.8278,
+   "POD": 0.1995,
+   "yanlis_alarm_orani_FAR": 0.1745,
+   "yanlis_alarm_FPR": 0.0108,
+   "esik": 0.9000000000000004
+  },
+  "guvenilirlik": [
+   {
+    "aralik": "0.0-0.1",
+    "n": 3869,
+    "gozlenen": 0.024
+   },
+   {
+    "aralik": "0.1-0.2",
+    "n": 2048,
+    "gozlenen": 0.083
+   },
+   {
+    "aralik": "0.2-0.3",
+    "n": 1376,
+    "gozlenen": 0.144
+   },
+   {
+    "aralik": "0.3-0.4",
+    "n": 1158,
+    "gozlenen": 0.201
+   },
+   {
+    "aralik": "0.4-0.5",
+    "n": 976,
+    "gozlenen": 0.236
+   },
+   {
+    "aralik": "0.5-0.6",
+    "n": 724,
+    "gozlenen": 0.345
+   },
+   {
+    "aralik": "0.6-0.7",
+    "n": 588,
+    "gozlenen": 0.396
+   },
+   {
+    "aralik": "0.7-0.8",
+    "n": 583,
+    "gozlenen": 0.484
+   },
+   {
+    "aralik": "0.8-0.9",
+    "n": 595,
+    "gozlenen": 0.605
+   },
+   {
+    "aralik": "0.9-1.0",
+    "n": 619,
+    "gozlenen": 0.826
+   }
+  ]
+ },
+ "cm": {
+  "test_MAE_cm": 0.568,
+  "test_MAE_sifir_tahmin": 0.59
+ },
+ "meta": {
+  "egitim_bitis": "2026-01-13 01:00:00",
+  "egitim_n": 50080,
+  "test_n": 12536
+ }
+}
