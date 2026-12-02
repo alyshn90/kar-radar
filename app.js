@@ -18,7 +18,7 @@ async function loadAll(){
  if(chosen!=="gfs")jobs.push(get(modelUrl("ecmwf")).then(x=>data.ecmwf=x).catch(e=>data.ecmwf={error:e.message}));
  if(chosen!=="ecmwf")jobs.push(get(modelUrl("gfs")).then(x=>data.gfs=x).catch(e=>data.gfs={error:e.message}));
  jobs.push(get(url("https://ensemble-api.open-meteo.com/v1/ensemble",{latitude:LAT,longitude:LON,timezone:TZ,forecast_days:7,models:"ecmwf_ifs025_ensemble",hourly:"temperature_2m,precipitation,snowfall,snow_depth"})).then(x=>data.ensemble=x).catch(e=>data.ensemble={error:e.message}));
- jobs.push(get(url("https://seasonal-api.open-meteo.com/v1/seasonal",{latitude:LAT,longitude:LON,timezone:TZ,models:"ecmwf_seas5",monthly:"temperature_2m_mean,temperature_2m_anomaly,precipitation_sum,precipitation_anomaly,snowfall_sum,snow_depth_mean",temperature_unit:"celsius",precipitation_unit:"mm"})).then(x=>data.season=x).catch(e=>data.season={error:e.message}));
+ jobs.push(seasonGet().then(x=>data.season=x).catch(e=>data.season={error:e.message}));
  await Promise.allSettled(jobs);
  const primary=data.ecmwf&&!data.ecmwf.error?data.ecmwf:data.gfs&&!data.gfs.error?data.gfs:null;
  if(!primary){$("liveStatus").textContent="● API BAĞLANTI HATASI";$("liveStatus").style.color="#ff7f87";$("condition").textContent="Veri alınamadı";$("currentDetails").textContent=[data.ecmwf?.error,data.gfs?.error].filter(Boolean).join(" | ");return}
@@ -68,7 +68,7 @@ function renderSeason(){
  setChart("seasonChart",{type:"bar",data:{labels,datasets:[{label:"Ortalama sıcaklık °C",data:temp,backgroundColor:"#4a9eff"}]}});
  $("seasonText").innerHTML=`<strong>Mevsimsel veri alındı.</strong>${labels.length} dönem bulundu. Bu ürünler geniş ölçekli eğilim gösterir; Fatsa için belirli bir günün kar yağışını veya santimetre cinsinden kar örtüsünü kesinleştirmez.`;
 }
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));$("view-"+b.dataset.view).classList.remove("hidden")}));
+document.querySelectorAll(".tab[data-view]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));$("view-"+b.dataset.view).classList.remove("hidden")}));
 $("refresh").addEventListener("click",loadAll);$("model").addEventListener("change",loadAll);
 let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").classList.remove("hidden")});
 $("install").addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("install").classList.add("hidden")}});
@@ -121,3 +121,9 @@ function renderDaily(p){
  $("weekOut").innerHTML=wk+'<span class="note">* Bugünün kalan saatleri. Haftalık özet günlük olasılıklardan türetilir; ayrı bir model değildir.</span>';
 }
 (function(){const d=new Date(),z=x=>String(x).padStart(2,"0"),f=x=>`${x.getFullYear()}-${z(x.getMonth()+1)}-${z(x.getDate())}T${z(x.getHours())}:00`;d.setHours(d.getHours()+1);$("qStart").value=f(d);d.setHours(d.getHours()+5);$("qEnd").value=f(d);$("qGo").addEventListener("click",runQuery)})();
+
+async function seasonGet(){
+ const sets=["temperature_2m_mean,temperature_2m_anomaly,precipitation_sum","temperature_2m_mean,precipitation_sum","temperature_2m_mean"];let err;
+ for(const m of sets){try{return await get(url("https://seasonal-api.open-meteo.com/v1/seasonal",{latitude:LAT,longitude:LON,timezone:TZ,models:"ecmwf_seas5",monthly:m,temperature_unit:"celsius",precipitation_unit:"mm"}))}catch(e){err=e}}
+ throw err;
+}
