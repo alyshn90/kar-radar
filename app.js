@@ -22,7 +22,7 @@ async function loadAll(){
  await Promise.allSettled(jobs);
  const primary=data.ecmwf&&!data.ecmwf.error?data.ecmwf:data.gfs&&!data.gfs.error?data.gfs:null;
  if(!primary){$("liveStatus").textContent="● API BAĞLANTI HATASI";$("liveStatus").style.color="#ff7f87";$("condition").textContent="Veri alınamadı";$("currentDetails").textContent=[data.ecmwf?.error,data.gfs?.error].filter(Boolean).join(" | ");return}
- if(!SnowEngine.model)await SnowEngine.loadModel();await Promise.all([SnowEngine.enrich("ecmwf",data.ecmwf),SnowEngine.enrich("gfs",data.gfs)]);render(primary);renderModels();renderSnowEngine(primary);renderDaily(primary);renderEnsemble();renderSeason();$("liveStatus").textContent="● CANLI API BAĞLANTISI";$("liveStatus").style.color="#52d69a";$("updatedAt").textContent="Son sorgu: "+new Date().toLocaleString("tr-TR")+" · Kaynak: Open-Meteo";
+ if(!SnowEngine.model)await SnowEngine.loadModel();await Promise.all([SnowEngine.enrich("ecmwf",data.ecmwf),SnowEngine.enrich("gfs",data.gfs)]);render(primary);renderModels();renderSnowEngine(primary);renderDaily(primary);renderEnsemble();renderSeason();$("liveStatus").textContent="● CANLI API BAĞLANTISI";$("liveStatus").style.color="#52d69a";$("updatedAt").textContent="Son sorgu: "+new Date().toLocaleString("tr-TR")+" · Kaynak: Open-Meteo · Model: "+(SnowEngine.model?"yüklü":"YOK ("+(SnowEngine.modelErr||"?")+")")+" · Konum: "+(window.LOCN||1);
 }
 function render(d){
  const h=d.hourly||{},day=d.daily||{},i=0;
@@ -86,7 +86,7 @@ function renderSnowEngine(primary){
 }
 $("win").addEventListener("change",()=>{const p=data.ecmwf&&!data.ecmwf.error?data.ecmwf:data.gfs;if(p&&!p.error)renderSnowEngine(p)});
 
-(async()=>{try{const r=await fetch("locations.json");if(!r.ok)return;const L=await r.json(),s=$("loc");L.forEach((x,i)=>s.add(new Option(x.name+(x.admin?" · "+x.admin:""),i)));const f=L.findIndex(x=>x.name==="Fatsa");if(f>=0)s.value=f;s.classList.remove("hidden");s.addEventListener("change",()=>{const x=L[s.value];LAT=x.lat;LON=x.lon;$("place").textContent=x.name;loadAll()})}catch(e){}})();
+(async()=>{try{const r=await fetch("locations.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)return;const L=await r.json(),s=$("loc");window.LOCN=L.length;L.forEach((x,i)=>s.add(new Option(x.name+(x.admin?" · "+x.admin:""),i)));const f=L.findIndex(x=>x.name==="Fatsa");if(f>=0)s.value=f;s.classList.remove("hidden");s.addEventListener("change",()=>{const x=L[s.value];LAT=x.lat;LON=x.lon;$("place").textContent=x.name;loadAll()})}catch(e){}})();
 
 function prim(){return data.ecmwf&&!data.ecmwf.error?data.ecmwf:data.gfs&&!data.gfs.error?data.gfs:null}
 function othr(p){const o=p===data.ecmwf?data.gfs:data.ecmwf;return o&&!o.error?o:null}
@@ -107,7 +107,7 @@ function runQuery(){
  const ni=nowIdxOf(h),r=SnowEngine.compute(p,othr(p),data.ensemble,s,cnt,ni),rows=r.rows,pc=v=>"%"+Math.round(v*100);
  const best=rows.reduce((x,y)=>y.pSnow>x.pSnow?y:x,rows[0]),raw=rows.reduce((t,x)=>t+(Number(x.sn)||0),0),pm=Math.max(...rows.map(x=>x.pPrec)),mm=rows.reduce((t,x)=>t+(Number(x.pr)||0),0);
  const Ts=rows.map(x=>x.T).filter(Number.isFinite),leadH=Math.max(0,s-ni),warn=leadH>168?"⚠️ 7 günden uzak: güven düşük, eğilim olarak oku.":leadH>72?"ℹ️ 3 günden uzak: belirsizlik artıyor.":"";
- out.innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:center;margin:8px 0">${box(pc(r.pSnowW),"Kar yağışı olasılığı")}${box(pc(r.pStickW),"Yerde tutma olasılığı")}${box(r.cmTot!==null?"≈ "+fmt(r.cmTot,1)+" cm":"≈ "+fmt(raw,1)+" cm","Beklenen yeni kar"+(r.cmTot===null?" (ham model; eğitilmiş model yok)":""))}${box(confLabel(r.conf),"Tahmin güveni")}</div>
+ out.innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:center;margin:8px 0">${box(pc(r.pSnowW),"Kar yağışı olasılığı")}${box(pc(r.pStickW),"Yerde tutma olasılığı")}${box(r.cmTot!==null?"≈ "+fmt(r.cmTot,1)+" cm":"≈ "+fmt(raw,1)+" cm","Beklenen yeni kar"+(r.cmTot===null?(r.model?" (ham model tahmini; eğitilmiş cm modeli yeterince doğru değil)":" (ham model; eğitilmiş model yok)"):""))}${box(confLabel(r.conf),"Tahmin güveni")}</div>
  <strong>${verdict(r.pSnowW)}</strong>Yağış olasılığı: ${pc(pm)} · toplam yağış ≈ ${fmt(mm,1)} mm · sıcaklık ${Ts.length?fmt(Math.min(...Ts),0)+"° ~ "+fmt(Math.max(...Ts),0)+"°":"—"}<br>En olası kar saati: ${best.t.replace("T"," ")} (${pc(best.pSnow)})<br>${warn}
  <span class="note">${r.model?"Eğitilmiş model + ensemble kullanıldı.":"Eğitilmiş model yok: kural tabanlı tahmin."} Yerde tutma = 6 saatte ≥1 cm kalınlık artışı olasılığı. Resmî uyarı değildir.</span>`;
 }
