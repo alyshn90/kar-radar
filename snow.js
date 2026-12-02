@@ -1,7 +1,7 @@
 /* KAR RADAR – Kar Olasılık Motoru v1 (kural tabanlı, çoklu model + ensemble; KALİBRE EDİLMEMİŞ) */
 const SnowEngine=(()=>{
 let MODEL=null;const cmOK=()=>!!MODEL?.cm&&MODEL.cm.test_MAE_cm<0.9*MODEL.cm.test_MAE_sifir_tahmin;
-async function loadModel(){try{const r=await fetch('model.json',{cache:'no-cache'});if(r.ok)MODEL=await r.json()}catch(e){MODEL=null}}
+let MODEL_ERR='';async function loadModel(){try{const r=await fetch('model.json?v='+Date.now(),{cache:'no-store'});if(!r.ok){MODEL_ERR='HTTP '+r.status;MODEL=null;return}const m=await r.json();if(!m.snow||!m.stick||!m.cm)throw new Error('model.json eksik alan');MODEL=m;MODEL_ERR=''}catch(e){MODEL=null;MODEL_ERR=String(e.message||e)}}
 const stull=(T,RH)=>{RH=Math.min(99,Math.max(5,RH));return T*Math.atan(0.151977*Math.sqrt(RH+8.313659))+Math.atan(T+RH)-Math.atan(RH-1.676331)+0.00391838*Math.pow(RH,1.5)*Math.atan(0.023101*RH)-4.686035};
 function lin(m,x){let z=m.intercept;for(let i=0;i<m.features.length;i++){const v=x[m.features[i]];if(!Number.isFinite(v))return null;z+=m.coef[i]*(v-m.mean[i])/m.std[i]}return z}
 
@@ -57,5 +57,5 @@ function compute(primary,other,ens,start,hours,nowIdx){
  const cmTot=MODEL&&rows.every(r=>r.cm!==null)?rows.reduce((a,r)=>a+r.cm,0):null;
  return{cmTot,model:!!MODEL,rows,pSnowW:cl(pW),pStickW:cl(pW*ratio),conf,usedEns:!!E,usedOther:!!o,levels:rows.some(r=>r.wb!==null)};
 }
-return{enrich,compute,loadModel,get model(){return MODEL}};
+return{enrich,compute,loadModel,get model(){return MODEL},get modelErr(){return MODEL_ERR}};
 })();
