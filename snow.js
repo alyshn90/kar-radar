@@ -1,6 +1,6 @@
 /* KAR RADAR – Kar Olasılık Motoru v1 (kural tabanlı, çoklu model + ensemble; KALİBRE EDİLMEMİŞ) */
 const SnowEngine=(()=>{
-let MODEL=null;
+let MODEL=null;const cmOK=()=>!!MODEL?.cm&&MODEL.cm.test_MAE_cm<0.9*MODEL.cm.test_MAE_sifir_tahmin;
 async function loadModel(){try{const r=await fetch('model.json',{cache:'no-cache'});if(r.ok)MODEL=await r.json()}catch(e){MODEL=null}}
 const stull=(T,RH)=>{RH=Math.min(99,Math.max(5,RH));return T*Math.atan(0.151977*Math.sqrt(RH+8.313659))+Math.atan(T+RH)-Math.atan(RH-1.676331)+0.00391838*Math.pow(RH,1.5)*Math.atan(0.023101*RH)-4.686035};
 function lin(m,x){let z=m.intercept;for(let i=0;i<m.features.length;i++){const v=x[m.features[i]];if(!Number.isFinite(v))return null;z+=m.coef[i]*(v-m.mean[i])/m.std[i]}return z}
@@ -41,7 +41,7 @@ function compute(primary,other,ens,start,hours,nowIdx){
   let pSnow=cl(pPrec*phase),mStick=null,mCm=null;
   if(MODEL){const x={temperature_2m:T,wet_bulb_temperature_2m:T!==null&&ex(h.relative_humidity_2m,n)!==null?stull(T,h.relative_humidity_2m[n]):null,wb_stull:null,temperature_850hPa:t850,temperature_700hPa:ex(h.temperature_700hPa,n),temperature_500hPa:ex(h.temperature_500hPa,n),relative_humidity_2m:ex(h.relative_humidity_2m,n),precipitation:pr,snowfall:sn,wind_speed_10m:ex(h.wind_speed_10m,n),pressure_msl:ex(h.pressure_msl,n),elevation:primary.elevation??0,t2m_minus_t850:T!==null&&t850!==null?T-t850:null};x.wb_stull=x.wet_bulb_temperature_2m;
    const zs=lin(MODEL.snow,x),zk=lin(MODEL.stick,x),zc=lin(MODEL.cm,x);
-   if(zs!==null){pSnow=cl(pPrec*lg(zs));if(zk!==null)mStick=cl(pPrec*lg(zk));if(zc!==null)mCm=Math.max(0,zc)*pPrec/6}}
+   if(zs!==null){pSnow=cl(pPrec*lg(zs));if(zk!==null)mStick=cl(pPrec*lg(zk));if(zc!==null&&cmOK())mCm=Math.max(0,zc)*pPrec/6}}
   // 3) yerde tutma: yüzey sıcaklığı, yoğunluk, mevcut kar örtüsü
   let sT=T!==null?lg((1.2-T)/0.9):0.3;if(depth!==null&&depth>0.02)sT=Math.min(1,sT+0.15);
   const inten=sn>0?cl(0.35+sn/0.8):0.5,pStick=mStick!==null?Math.min(mStick,pSnow):cl(pSnow*sT*inten);
